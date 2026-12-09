@@ -1,0 +1,72 @@
+{
+  "name": "formforge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FormForge: aus einer Textidee ein druckfertiges 3D-Modell erzeugen, im Editor anpassen und als STL oder G-Code ausgeben",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "start": "node server/start.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build:desktop": "npm run build && vite build --config vite.desktop.config.ts",
+    "desktop": "npm run build:desktop && electron .",
+    "dist:mac": "npm run build:desktop && electron-builder --mac"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "manifold-3d": "^3.5.5",
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/three": "^0.187.0",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "main": "dist-desktop/main.mjs",
+  "productName": "FormForge",
+  "author": "FormForge",
+  "build": {
+    "appId": "app.formforge.editor",
+    "productName": "FormForge",
+    "copyright": "MIT",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-desktop/**/*",
+      "desktop/preload.cjs",
+      "package.json",
+      "!node_modules/**/*"
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.graphics-design",
+      "icon": "build/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false
+    },
+    "dmg": {
+      "title": "FormForge"
+    }
+  }
+}

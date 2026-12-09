@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FormForge · 3D-Modelle aus Ideen</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand"><span aria-hidden="true">◆</span> <span class="brand-name">FormForge</span></div>
+      <input id="title" class="title-input" type="text" aria-label="Projektname" maxlength="120" />
+      <nav class="top-actions" aria-label="Datei">
+        <button class="btn ghost" data-action="new" title="Neues Projekt">Neu</button>
+        <button class="btn ghost" data-action="open" title="Projekt öffnen (.json)">Öffnen</button>
+        <button class="btn ghost" data-action="save" title="Projekt speichern (Strg+S)">Speichern</button>
+        <button class="btn ghost" data-action="import" title="STL-Datei importieren">STL importieren</button>
+        <span class="sep"></span>
+        <button class="icon-btn" data-action="undo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig">↶</button>
+        <button class="icon-btn" data-action="redo" title="Wiederholen (Strg+Umschalt+Z)" aria-label="Wiederholen">↷</button>
+        <button class="icon-btn" data-action="settings" title="Einstellungen" aria-label="Einstellungen">⚙</button>
+        <div class="split">
+          <button class="btn primary" data-action="export" title="Gesamtes Modell als STL (Strg+E)">STL exportieren</button>
+          <details class="menu">
+            <summary class="btn primary" aria-label="Weitere Exportoptionen">▾</summary>
+            <div class="menu-list">
+              <button data-action="export">Gesamtes Modell (1 Datei)</button>
+              <button data-action="export-parts">Jedes Teil einzeln</button>
+              <button data-action="screenshot">Vorschaubild (PNG)</button>
+            </div>
+          </details>
+        </div>
+      </nav>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar left" aria-label="Erstellen">
+        <section class="panel">
+          <h3>KI-Generator</h3>
+          <div id="ai"></div>
+        </section>
+        <section class="panel">
+          <details>
+            <summary><h3>Vorlagen</h3></summary>
+            <div id="templates"></div>
+          </details>
+        </section>
+        <section class="panel">
+          <details open>
+            <summary><h3>Generatoren</h3></summary>
+            <div id="generators"></div>
+          </details>
+        </section>
+        <section class="panel grow">
+          <h3>Objekte</h3>
+          <div id="outliner"></div>
+        </section>
+      </aside>
+
+      <section class="viewport-wrap" aria-label="Arbeitsfläche">
+        <div id="viewport"></div>
+        <div class="vp-toolbar" role="toolbar" aria-label="Werkzeuge">
+          <details class="menu">
+            <summary class="btn small">＋ Form</summary>
+            <div class="menu-list" id="add-menu"></div>
+          </details>
+          <span class="sep"></span>
+          <div class="seg" role="radiogroup" aria-label="Gizmo-Modus">
+            <button class="btn small active" data-mode="translate" title="Verschieben (W)">↔ Verschieben</button>
+            <button class="btn small" data-mode="rotate" title="Drehen (E)">⟳ Drehen</button>
+            <button class="btn small" data-mode="scale" title="Skalieren (R)">⤢ Skalieren</button>
+          </div>
+          <button class="btn small" data-action="space" title="Lokale/globale Achsen (Q)">Welt</button>
+          <button class="btn small active" data-action="snap" title="Raster einrasten">Raster</button>
+          <span class="sep"></span>
+          <div class="seg" aria-label="Ansicht">
+            <button class="btn small" data-view="iso" title="3D-Ansicht (0)">3D</button>
+            <button class="btn small" data-view="top" title="Von oben (7)">Oben</button>
+            <button class="btn small" data-view="front" title="Von vorne (1)">Vorne</button>
+            <button class="btn small" data-view="right" title="Von rechts (3)">Rechts</button>
+          </div>
+          <button class="btn small" data-action="edges" title="Kanten anzeigen">Kanten</button>
+          <span class="sep"></span>
+          <button class="btn small" data-action="section" aria-pressed="false" title="Schnittansicht (S)">◧ Schnitt</button>
+          <button class="btn small" data-action="measure" aria-pressed="false" title="Abstände messen (M)">📏 Messen</button>
+        </div>
+        <div id="empty-hint" class="empty-hint" hidden>
+          <p><strong>Beschreibe links deine Idee</strong> – die KI erzeugt ein druckbares, editierbares Modell.</p>
+          <p class="muted">Oder wähle eine Vorlage bzw. „＋ Form“, oder importiere eine STL-Datei.</p>
+        </div>
+        <div id="statusbar" class="statusbar" aria-live="polite"></div>
+      </section>
+
+      <aside class="sidebar right" aria-label="Eigenschaften">
+        <section class="panel">
+          <h3>Eigenschaften</h3>
+          <div id="properties"></div>
+        </section>
+        <section class="panel">
+          <h3>Druck-Check</h3>
+          <div id="printcheck"></div>
+        </section>
+        <section class="panel">
+          <h3>Slicer · G-Code</h3>
+          <div id="slicer"></div>
+        </section>
+        <section class="panel">
+          <details>
+            <summary><h3>Tastenkürzel</h3></summary>
+            <dl class="shortcuts">
+              <dt>W / E / R</dt><dd>Verschieben / Drehen / Skalieren</dd>
+              <dt>Klick</dt><dd>Objekt wählen (erneut: eine Ebene tiefer)</dd>
+              <dt>Doppelklick / Alt</dt><dd>Einzelne Grundform wählen</dd>
+              <dt>Umschalt-Klick</dt><dd>Mehrfachauswahl</dd>
+              <dt>Strg+G</dt><dd>Vereinigen</dd>
+              <dt>Strg+Alt+G</dt><dd>Abziehen (erstes minus Rest)</dd>
+              <dt>Strg+Umschalt+G</dt><dd>Gruppe auflösen</dd>
+              <dt>Strg+D</dt><dd>Duplizieren</dd>
+              <dt>Entf</dt><dd>Löschen</dd>
+              <dt>B</dt><dd>Auf Druckbett absetzen</dd>
+              <dt>F</dt><dd>Ansicht einpassen</dd>
+              <dt>S</dt><dd>Schnittansicht ein/aus</dd>
+              <dt>M</dt><dd>Messen ein/aus</dd>
+              <dt>Strg+Z / Strg+Umschalt+Z</dt><dd>Rückgängig / Wiederholen</dd>
+              <dt>Esc</dt><dd>Messen/Teilen beenden, sonst Auswahl aufheben</dd>
+            </dl>
+          </details>
+        </section>
+      </aside>
+    </main>
+
+    <dialog id="settings-dialog" aria-labelledby="settings-title">
+      <form method="dialog" class="settings-form">
+        <h3 id="settings-title">Einstellungen</h3>
+        <fieldset id="desktop-key" hidden>
+          <legend>Claude-API-Schlüssel (für den KI-Generator)</legend>
+          <p class="small" id="desktop-key-status" role="status">…</p>
+          <label class="field wide"><span class="field-label">Schlüssel</span>
+            <input type="password" name="apiKey" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" />
+          </label>
+          <div class="btn-row">
+            <button type="button" class="btn primary" data-key="save">Speichern</button>
+            <button type="button" class="btn" data-key="clear">Entfernen</button>
+          </div>
+          <p class="muted small">Wird verschlüsselt über den macOS-Schlüsselbund gespeichert und nur an die Claude API gesendet.
+            Einen Schlüssel erstellst du in der Claude Console unter „API Keys“.</p>
+        </fieldset>
+        <fieldset>
+          <legend>Druckbett / Bauraum (mm)</legend>
+          <div class="grid3">
+            <label class="field"><span class="field-label">X</span><input type="number" name="bedX" min="10" max="2000" step="1" /></label>
+            <label class="field"><span class="field-label">Y</span><input type="number" name="bedY" min="10" max="2000" step="1" /></label>
+            <label class="field"><span class="field-label">Z</span><input type="number" name="bedZ" min="10" max="2000" step="1" /></label>
+          </div>
+        </fieldset>
+        <label class="field wide"><span class="field-label">Auflösung runder Flächen</span>
+          <select name="quality">
+            <option value="draft">Entwurf (schnell)</option>
+            <option value="normal">Normal</option>
+            <option value="fine">Fein (für Export)</option>
+          </select>
+        </label>
+        <label class="field wide"><span class="field-label">Materialdichte (g/cm³)</span><input type="number" name="density" min="0.1" max="20" step="0.01" /></label>
+        <label class="field wide"><span class="field-label">Max. Überhang (° von senkrecht)</span><input type="number" name="overhang" min="10" max="85" step="1" /></label>
+        <label class="field wide"><span class="field-label">Raster beim Verschieben (mm)</span><input type="number" name="snap" min="0.1" max="50" step="0.1" /></label>
+        <p class="muted small">PLA ≈ 1,24 · PETG ≈ 1,27 · ABS ≈ 1,04 · TPU ≈ 1,21 g/cm³</p>
+        <div class="btn-row end">
+          <button class="btn" value="cancel" formnovalidate>Abbrechen</button>
+          <button class="btn primary" value="ok">Übernehmen</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

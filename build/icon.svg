@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Quelle des App-Symbols; build/icon.png wird daraus erzeugt (siehe README). -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2c3648"/>
+      <stop offset="1" stop-color="#12161f"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9cc0ff"/>
+      <stop offset="1" stop-color="#6d9dff"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <ellipse cx="512" cy="770" rx="250" ry="38" fill="#000" opacity="0.35"/>
+  <polygon points="312,395 512,510 512,740 312,625" fill="#4f8cff"/>
+  <polygon points="512,510 712,395 712,625 512,740" fill="#3566c9"/>
+  <polygon points="512,280 712,395 512,510 312,395" fill="url(#top)"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="6">
+    <path d="M312 450 L512 565 L712 450"/>
+    <path d="M312 505 L512 620 L712 505"/>
+    <path d="M312 560 L512 675 L712 560"/>
+  </g>
+  <path d="M770 205 Q778 262 835 270 Q778 278 770 335 Q762 278 705 270 Q762 262 770 205 Z" fill="#ffd166"/>
+  <path d="M842 352 Q846 378 872 382 Q846 386 842 412 Q838 386 812 382 Q838 378 842 352 Z" fill="#ffd166" opacity="0.8"/>
+</svg>
